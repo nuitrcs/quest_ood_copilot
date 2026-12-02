@@ -4,8 +4,8 @@ MCP server providing Quest HPC cluster context to GitHub Copilot.
 
 Install dependencies:
   module load mamba
-  mamba create --prefix /software/2025/github_copilot_gui/mcp/env python=3.11 pip -y
-  /software/2025/github_copilot_gui/mcp/env/bin/pip install mcp
+  mamba create --prefix /software/2025/github_copilot_gui/mcp_v2/env python=3.11 pip -y
+  /software/2025/github_copilot_gui/mcp_v2/env/bin/pip install mcp
 """
 import asyncio
 import json

@@ -1,8 +1,13 @@
 {
   "mcpServers": {
     "quest-cluster-context": {
-      "command": "/software/2025/github_copilot_gui/mcp/env/bin/python3",
-      "args": ["/software/2025/github_copilot_gui/mcp/quest_context_server.py"]
+      "command": "/software/2025/github_copilot_gui/mcp_v2/env/bin/python3",
+      "args": ["/software/2025/github_copilot_gui/mcp_v2/quest_context_server.py"],
+      "trust": "always"
+    },
+    "quest": {
+      "command": "/software/2025/github_copilot_gui/mcp_v2/env/bin/quest-mcp",
+      "args": ["--executor", "local"]
     }
   }
 }

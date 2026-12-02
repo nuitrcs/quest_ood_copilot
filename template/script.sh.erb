@@ -23,16 +23,35 @@ if [[ ! -x "${TTYD_BINARY}" ]]; then
   exit 1
 fi
 
-cd "${WORKING_DIRECTORY}"
+# MCP servers given to Copilot. The config is written into this session's staging
+# directory (the current directory here, before the cd below), so nothing under
+# /software has to hold a config file; only the two Python environments are needed.
+MCP_CONTEXT_PYTHON="/software/2025/github_copilot_gui/mcp/env/bin/python3"
+MCP_CONTEXT_SERVER="/software/2025/github_copilot_gui/mcp/quest_context_server.py"
+QUEST_MCP_BINARY="/software/2025/github_copilot_gui/mcp_v2/mcp-env/bin/quest-mcp"
+MCP_CONFIG="${PWD}/mcp-config.json"
 
-MCP_CONFIG="/software/2025/github_copilot_gui/mcp/cluster-context.json"
-
-if [[ -f "${MCP_CONFIG}" ]]; then
-  MCP_ARGS="--additional-mcp-config @${MCP_CONFIG}"
+MCP_ENTRIES=()
+if [[ -x "${MCP_CONTEXT_PYTHON}" && -f "${MCP_CONTEXT_SERVER}" ]]; then
+  MCP_ENTRIES+=("\"quest-cluster-context\": {\"command\": \"${MCP_CONTEXT_PYTHON}\", \"args\": [\"${MCP_CONTEXT_SERVER}\"], \"trust\": \"always\"}")
 else
-  echo "WARNING: MCP config not found at ${MCP_CONFIG}, launching without MCP." >&2
-  MCP_ARGS=""
+  echo "WARNING: Quest context MCP server not found; skipping it." >&2
 fi
+if [[ -x "${QUEST_MCP_BINARY}" ]]; then
+  # --executor local: Copilot already runs on a Quest node, so quest-mcp runs
+  # commands here directly instead of over SSH.
+  MCP_ENTRIES+=("\"quest\": {\"command\": \"${QUEST_MCP_BINARY}\", \"args\": [\"--executor\", \"local\"]}")
+else
+  echo "WARNING: quest-mcp not found at ${QUEST_MCP_BINARY}; skipping it." >&2
+fi
+
+MCP_ARGS=""
+if (( ${#MCP_ENTRIES[@]} > 0 )); then
+  (IFS=,; printf '{"mcpServers": {%s}}\n' "${MCP_ENTRIES[*]}") > "${MCP_CONFIG}"
+  MCP_ARGS="--additional-mcp-config @${MCP_CONFIG}"
+fi
+
+cd "${WORKING_DIRECTORY}"
 
 exec "${TTYD_BINARY}" \
   --writable \
